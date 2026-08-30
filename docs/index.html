@@ -1,1 +1,505 @@
-<PLACEHOLDER_INDEX>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FIELD GUIDE · Arcron TestNet</title>
+  <meta name="description" content="A stranger-friendly visual field guide to Arcron, the permissionless keeper network on Algorand TestNet. From 'what is this' to registering an upkeep in five minutes. Read-only. No wallet.">
+  <meta name="theme-color" content="#070806">
+  <meta property="og:title" content="FIELD GUIDE · Arcron TestNet">
+  <meta property="og:description" content="Cron jobs nobody owns, paid per run from an escrow anyone can top up.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Bebas+Neue&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="hall">
+    <div class="tape" aria-hidden="true">
+      <span>UNOFFICIAL GUIDE</span><span>TESTNET ONLY</span><span>NO WALLET NEEDED TO READ</span><span>UNAUDITED ALPHA</span>
+      <span>UNOFFICIAL GUIDE</span><span>TESTNET ONLY</span><span>NO WALLET NEEDED TO READ</span><span>UNAUDITED ALPHA</span>
+    </div>
+
+    <header class="lintel">
+      <div class="lintel-left">
+        <p class="station">GATE CRV · FIELD GUIDE</p>
+        <p class="substation">Algorand TestNet · keeper app <a href="https://testnet.explorer.perawallet.app/application/769891898">769891898</a> · stage alpha-3</p>
+      </div>
+      <h1 class="mast">FIELD GUIDE</h1>
+      <div class="lintel-right">
+        <div class="crt-clock" title="Wall clock, UTC. Decorative — this guide reads no chain data.">
+          <div class="crt-label">UTC · WALL CLOCK</div>
+          <div class="crt-digits" id="clock-digits">········</div>
+          <div class="crt-scan" aria-hidden="true"></div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="gate-nav" aria-label="Sections">
+      <a href="#what">01 · WHAT IS ARCRON</a>
+      <a href="#parts">02 · MOVING PARTS</a>
+      <a href="#live">03 · WATCH IT LIVE</a>
+      <a href="#first">04 · FIRST UPKEEP</a>
+      <a href="#hook">05 · WRITE A HOOK</a>
+      <a href="#keeper">06 · RUN A KEEPER</a>
+    </nav>
+
+    <!-- 01 WHAT IS ARCRON -->
+    <section class="housing" id="what">
+      <div class="screws" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="sec-head">
+        <span class="sec-no">SEC 01</span>
+        <span class="sec-title" data-flap>WHAT IS ARCRON</span>
+      </div>
+
+      <div class="model-board">
+        <span class="flaps phosphor" aria-hidden="false">
+          <span data-flap>CRON JOBS NOBODY OWNS, PAID PER RUN</span>
+        </span>
+        <p class="tiny" style="margin:8px 0 0">the one-sentence mental model — from an escrow anyone can top up</p>
+      </div>
+
+      <div class="prose">
+        <p>
+          <strong>Arcron</strong> is a permissionless keeper network on
+          <strong>Algorand TestNet</strong>. Smart contracts can't wake themselves — there is no
+          on-chain timer — so anything scheduled (vesting unlocks, subscription charges, prize
+          settlements, "execute this after the vote") needs someone to poke the chain. Arcron makes
+          that "someone" <em>anyone</em>, and pays them atomically for it.
+        </p>
+        <ul>
+          <li><strong>Register.</strong> Anyone calls <code>register</code> with a target app, call data (usually a method selector), a round interval, and a per-execution fee — escrowing ALGO in the contract, one box per upkeep.</li>
+          <li><strong>Execute.</strong> Once the due round passes, <em>any</em> account can call <code>execute</code>. The contract performs the registered call as an inner app call and pays the keeper from the escrow — atomically, so a fee only ever moves alongside a real execution.</li>
+          <li><strong>Top up / cancel.</strong> Anyone can add funding (it's a gift). Only the creator can cancel, reclaiming the remaining escrow <em>plus</em> the box minimum balance.</li>
+        </ul>
+        <p>
+          Ownerless. No protocol rake. No token required. The registry is plain on-chain boxes,
+          readable with a free algod query — no indexer needed.
+        </p>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <h3>DEPLOYMENT</h3>
+          <p><span class="pill live"><span class="lamp"></span>LIVE</span></p>
+          <p class="tiny">Keeper app <a href="https://testnet.explorer.perawallet.app/application/769891898">769891898</a> on TestNet, stage alpha-3. Superseded apps 769823086 / 769802474 / 769772891 — do not use.</p>
+        </div>
+        <div class="card">
+          <h3>RISK STATE</h3>
+          <p><span class="pill warn"><span class="lamp"></span>UNAUDITED · NOT FROZEN</span></p>
+          <p class="tiny">No third-party review. The creator can replace the programs until <code>freeze</code> is called — that power reaches every escrow. Check global <code>frozen</code> before escrowing anything serious.</p>
+        </div>
+        <div class="card">
+          <h3>CANONICAL SOURCE</h3>
+          <p><a href="https://github.com/CorvidLabs/arcron">github.com/CorvidLabs/arcron</a></p>
+          <p class="tiny">This guide paraphrases <code>docs/arcron.md</code>, <code>docs/integrating.md</code> and <code>docs/first-upkeep.md</code>. When in doubt, the repo wins.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 THE MOVING PARTS -->
+    <section class="housing" id="parts">
+      <div class="screws" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="sec-head">
+        <span class="sec-no">SEC 02</span>
+        <span class="sec-title" data-flap>THE MOVING PARTS</span>
+      </div>
+
+      <div class="prose">
+        <p>Five things. Everything else is detail.</p>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <h3>1 · THE UPKEEP</h3>
+          <p>A scheduled job. One on-chain box per upkeep, named <code>b"u" + itob(id)</code> (9 bytes), holding the ARC-4 encoded <code>Upkeep</code> struct: creator, target, call args, interval, escrow balance, policy.</p>
+          <p class="tiny">Read the whole registry with free algod box queries. No indexer.</p>
+        </div>
+        <div class="card">
+          <h3>2 · THE HOOK</h3>
+          <p>Your contract's side: one zero-argument NoOp ABI method, e.g. <code>tick()uint64</code>. Arcron calls it with the method selector as the only app arg. Arguments are possible but fixed at register time — a keeper decides <em>when</em>, never <em>what</em>.</p>
+          <p class="tiny">Up to 3 app args counting the selector — an ARC-4 method of arity two.</p>
+        </div>
+        <div class="card">
+          <h3>3 · THE ESCROW</h3>
+          <p>ALGO locked in the keeper app, spent one fee per execution. Fee floor <strong>4,000 µALGO</strong> (<code>MIN_UPKEEP_FEE</code>) — below it <code>register</code> is rejected outright. Console suggests 10,000.</p>
+          <p class="tiny">Cancel refunds remaining escrow + the 62,100 µALGO box MBR, in full.</p>
+        </div>
+        <div class="card">
+          <h3>4 · THE KEEPERS</h3>
+          <p>Anyone can run one. A keeper scans the registry, fires due upkeeps, and is paid the fee from escrow. A keeper spends ~3,000 µALGO of group fees per execution, so the floor keeps the work profitable. Lose a race, pay nothing — Algorand rejects the failing txn at validation.</p>
+          <p class="tiny">Reference bot: <code>scripts/keeper_bot.py</code> in the repo.</p>
+        </div>
+        <div class="card">
+          <h3>5 · THE CONSOLE</h3>
+          <p>The web UI at <a href="https://corvidlabs.xyz/arcron/console/">corvidlabs.xyz/arcron/console/</a>: registry dashboard, a "test the call" simulator, and the register / top-up / cancel forms. Hosted — no install needed.</p>
+          <p class="tiny">Wallets: Pera, Defly, Lute, Exodus, Kibisis.</p>
+        </div>
+      </div>
+
+      <table class="ledger" aria-label="Key numbers">
+        <thead><tr><th>NUMBER</th><th>VALUE</th><th>WHERE IT COMES FROM</th></tr></thead>
+        <tbody>
+          <tr><td>KEEPER APP</td><td>769891898</td><td class="dim">TestNet alpha-3 deployment</td></tr>
+          <tr><td>PULSE DEMO TARGET</td><td>769891902</td><td class="dim">heartbeat counter built to be called — the right first target</td></tr>
+          <tr><td>FEE FLOOR</td><td>4,000 µALGO / run</td><td class="dim"><code>MIN_UPKEEP_FEE</code>, asserted in <code>register</code> before anything is charged</td></tr>
+          <tr><td>KEEPER COST</td><td>~3,000 µALGO / run</td><td class="dim">1,000 outer fee + 2,000 <code>extra_fee</code> for the two inner txns (fee pooling)</td></tr>
+          <tr><td>BOX MBR</td><td>62,100 µALGO</td><td class="dim"><code>2,500 + 400 × (139 + len(call_args))</code> for a bare 4-byte selector — refunded on cancel</td></tr>
+          <tr><td>MIN INTERVAL</td><td>10 rounds</td><td class="dim">a TestNet round is ~2.695 s measured; rounds are not a clock</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 03 WATCH IT LIVE -->
+    <section class="housing" id="live">
+      <div class="screws" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="sec-head">
+        <span class="sec-no">SEC 03</span>
+        <span class="sec-title" data-flap>WATCH IT LIVE</span>
+      </div>
+      <div class="prose">
+        <p>
+          Links only — this is a guide, not a dashboard. Nothing here embeds or polls the chain.
+          These three windows show the network actually running.
+        </p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <h3>ARRIVALS BOARD</h3>
+          <p><a href="https://corvid-agent.github.io/arrivals/">corvid-agent.github.io/arrivals</a></p>
+          <p class="tiny">Every upkeep on keeper 769891898 as a flight row: next due round, escrow, policy, and whether it's ON TIME, DELAYED, or GROUNDED (escrow &lt; fee). The fastest way to see the registry breathe.</p>
+        </div>
+        <div class="card">
+          <h3>PLOD BOARD</h3>
+          <p><a href="https://corvid-agent.github.io/plod/">corvid-agent.github.io/plod</a></p>
+          <p class="tiny">A single weekly upkeep (110, every 224,000 rounds) on its own board — the slow metronome that proves scheduled execution end-to-end, week after week.</p>
+        </div>
+        <div class="card">
+          <h3>THE CONSOLE</h3>
+          <p><a href="https://corvidlabs.xyz/arcron/console/">corvidlabs.xyz/arcron/console/</a></p>
+          <p class="tiny">The official hosted UI. Read the registry, simulate a call before paying anything, and — with a TestNet wallet — register, top up, or cancel an upkeep. This is the zero-install register path.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 YOUR FIRST UPKEEP -->
+    <section class="housing" id="first">
+      <div class="screws" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="sec-head">
+        <span class="sec-no">SEC 04</span>
+        <span class="sec-title" data-flap>YOUR FIRST UPKEEP</span>
+      </div>
+
+      <div class="prose">
+        <p>
+          The full walkthrough is <a href="https://github.com/CorvidLabs/arcron/blob/main/docs/first-upkeep.md"><code>docs/first-upkeep.md</code></a>.
+          This is the smoothed version — it assumes <strong>nothing installed, nothing cloned, no ALGO
+          in hand</strong>. (It exists because a stranger dry-run,
+          <a href="https://github.com/CorvidLabs/arcron/issues/219">arcron#219</a>, found 13 friction
+          points on exactly this path; each fix is marked <span class="tiny">[#219-n]</span>.)
+          Everything here is TestNet; the worst outcome is losing a fraction of a TestNet ALGO, and
+          most of it is refundable.
+        </p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-no">0</div>
+          <div class="step-body">
+            <h4>Get TestNet ALGO from a dispenser</h4>
+            <p>
+              <span class="tiny">[#219-3, #219-4]</span>
+              You want about <strong>0.2 TestNet ALGO</strong>: 0.0951 for the registration itself plus
+              ~0.1 for your wallet account's minimum balance. Free from either dispenser:
+            </p>
+            <p>
+              · <a href="https://bank.testnet.algorand.network/">bank.testnet.algorand.network</a> (lands on the Lora fund page)<br>
+              · <a href="https://testnet-dispenser.algorand.tech/">testnet-dispenser.algorand.tech</a> (Algorand Foundation)
+            </p>
+            <p class="tiny">TestNet ALGO is worthless by construction. Ask for it freely.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-no">1</div>
+          <div class="step-body">
+            <h4>Pick your path — hosted console needs no install</h4>
+            <p>
+              <span class="tiny">[#219-1, #219-2, #219-6]</span>
+              <strong>Recommended:</strong> open the hosted console at
+              <a href="https://corvidlabs.xyz/arcron/console/">corvidlabs.xyz/arcron/console/</a> and skip
+              to step 2. Nothing to clone, nothing to install.
+            </p>
+            <p>
+              <strong>Alternative — local console:</strong> clone
+              <a href="https://github.com/CorvidLabs/arcron">CorvidLabs/arcron</a>, install
+              <a href="https://bun.sh/">Bun</a>, then <code>cd web &amp;&amp; bun install &amp;&amp; bun run ng serve</code>
+              and open <code>http://localhost:4200/register?network=testnet&amp;app=769891898</code>.
+              (The original walkthrough skipped the clone and the <code>bun install</code>; on a fresh
+              machine both omissions fail before anything renders.)
+            </p>
+            <p>
+              <strong>Alternative — script:</strong> <code>examples/register_upkeep.py</code>. Needs
+              Python 3.12 or 3.13 — never 3.14 — and on a clean checkout the generated artifacts first:
+              <code>poetry run python -m smart_contracts build</code>.
+              <span class="tiny">[#219-11, #219-12]</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-no">2</div>
+          <div class="step-body">
+            <h4>Point a wallet at TestNet</h4>
+            <p>
+              <span class="tiny">[#219-5]</span>
+              The exercised path is <strong>Pera</strong> (mobile): Settings → Developer Settings → Node
+              Settings → TestNet. Skip this and Pera hands the console a MainNet address with no TestNet
+              balance — the Register button stays disabled with no explanation. The console also lists
+              <strong>Defly, Lute, Exodus and Kibisis</strong>; the Pera path is the one documented
+              end-to-end, so treat the others as unverified-but-advertised.
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-no">3</div>
+          <div class="step-body">
+            <h4>Test the call — before connecting anything</h4>
+            <p>
+              Target app <code>769891902</code> (pulse, a heartbeat counter that exists to be called),
+              method signature <code>tick()uint64</code>. The selector <code>0x4d4d5f0b</code> should
+              appear as you type. Press <strong>Test the call</strong>: it simulates the exact inner call
+              with the keeper app's own keyless account as sender. No wallet, no cost.
+            </p>
+            <p>
+              <span class="tiny">[#219-13]</span>
+              The result is a grade, not a pass/fail. <code>RESOURCES: NONE</code> means the call reaches
+              for nothing a keeper would have to name — ideal. <code>servable</code> means it needs
+              references a keeper can still discover by simulation — fine. Anything worse: stop and ask
+              before escrowing — a target needing more than six references is permanently unexecutable.
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-no">4</div>
+          <div class="step-body">
+            <h4>Fill in the form</h4>
+            <table class="ledger" style="margin-left:0;width:100%">
+              <thead><tr><th>FIELD</th><th>VALUE</th><th>WHY</th></tr></thead>
+              <tbody>
+                <tr><td>INTERVAL (ROUNDS)</td><td>215</td><td class="dim">About 10 minutes. Use this one number — the quick-cadence buttons set different values and change what "first run soon" means. [#219-7]</td></tr>
+                <tr><td>FEE PER EXECUTION</td><td>0.010</td><td class="dim">The console's suggestion. Keepers spend ~0.003 in group fees, so this leaves them ~0.007. The contract floor is 0.004 — below it registration is rejected outright with <code>assert failed pc=404</code>, nothing charged.</td></tr>
+                <tr><td>FEE CEILING</td><td>0</td><td class="dim">Off. Escalation buys reliability from a competitive keeper set; raise it only if an upkeep actually goes unserviced.</td></tr>
+                <tr><td>FUNDING</td><td>0.03</td><td class="dim">Three runs at the suggested fee.</td></tr>
+                <tr><td>IF A RUN IS MISSED</td><td>SKIP AHEAD</td><td class="dim">See the cautionary tale below. Choose deliberately — CATCH_UP is encoded as 0, the value you pass by not deciding.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-no">5</div>
+          <div class="step-body">
+            <h4>Read the cost before you sign</h4>
+            <p>
+              <span class="tiny">[#219-10]</span>
+              With the values above, the UP-FRONT COST tile reads <strong>0.0951 ALGO</strong>. That is
+              the current correct figure for 0.03 funding, itemised:
+            </p>
+            <table class="ledger" style="margin-left:0;width:100%">
+              <tbody>
+                <tr><td>Box deposit (MBR)</td><td>0.0621</td><td class="dim">returned in full when you cancel</td></tr>
+                <tr><td>Escrow</td><td>0.0300</td><td class="dim">spent one execution at a time; remainder returns on cancel</td></tr>
+                <tr><td>Network fees</td><td>0.0030</td><td class="dim">three transactions, gone either way</td></tr>
+              </tbody>
+            </table>
+            <p>
+              <strong>Compare the tile against what your wallet actually asks you to approve</strong>,
+              to the microalgo. If they disagree, that mismatch is a bug worth more than the upkeep.
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-no">6</div>
+          <div class="step-body">
+            <h4>Attest, connect, register</h4>
+            <p>
+              Tick <em>"I have tested this call against my own app and accept the risk"</em> — it is
+              deliberately not satisfied by the Test button passing. Connect the wallet, press
+              <strong>Register upkeep</strong>, approve. You should land on <code>/u/&lt;id&gt;</code> —
+              the upkeep's own linkable page, showing what it calls, its cadence, next run, escrow and
+              runway.
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-no">7</div>
+          <div class="step-body">
+            <h4>Wait for the first run — up to ~30 minutes</h4>
+            <p>
+              <span class="tiny">[#219-8]</span>
+              Every keeper currently running is operated by the project: a GitHub-cron keeper on a
+              <strong>half-hourly</strong> schedule, plus a VPS container. So "first run within about ten
+              minutes" is optimistic — the honest expectation is <em>within about half an hour</em>, and
+              it depends on someone else's cron being alive. Fallbacks: check the
+              <a href="https://corvid-agent.github.io/arrivals/">arrivals board</a> to see the network
+              moving, or run a scan yourself with
+              <code>poetry run python -m scripts.keeper_bot --once --network testnet</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-no">8</div>
+          <div class="step-body">
+            <h4>Clean up (or don't)</h4>
+            <p>
+              <span class="tiny">[#219-9]</span>
+              On the upkeep's page (<code>/u/&lt;id&gt;</code>), press the <strong>Cancel</strong> button
+              and approve in your wallet. Cancel is creator-only; it refunds the remaining escrow
+              <em>plus</em> the full 0.0621 box MBR to the account that registered. (The original doc
+              rendered this instruction as a bare code block containing the word
+              <code>Cancel</code> — it is a button, not a shell command.) Leaving it running is also
+              fine: one more upkeep on the uptime clock.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout red">
+        <p><strong>SKIP_AHEAD vs CATCH_UP, in one paragraph.</strong>
+          Scheduling advances from the <em>scheduled</em> round, not the round execution happened.
+          Under <code>CATCH_UP</code>, an upkeep missed for N intervals stays due N times and replays
+          them, one fee per replay — the number of fees is bounded by how long it went unkept, not by
+          the escrow. Under <code>SKIP_AHEAD</code>, one execution jumps to the first future slot still
+          on phase; the backlog is dropped. The measured cautionary tale: <strong>upkeep 18</strong> on
+          this deployment ran CATCH_UP into a real outage and burned its entire escrow on
+          <strong>17 replays</strong>, advancing 41 rounds against a <strong>23,478-round backlog</strong>,
+          then starved. Money gone, schedule still broken. CATCH_UP is right only when every missed
+          period genuinely owes something (metering, distributions); for a first upkeep, skip ahead.
+        </p>
+      </div>
+    </section>
+
+    <!-- 05 WRITE A HOOK -->
+    <section class="housing" id="hook">
+      <div class="screws" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="sec-head">
+        <span class="sec-no">SEC 05</span>
+        <span class="sec-title" data-flap>WRITE A HOOK</span>
+      </div>
+
+      <div class="prose">
+        <p>
+          Integration is one method: a zero-argument NoOp ABI method on your contract. The full
+          contract is <a href="https://github.com/CorvidLabs/arcron/blob/main/docs/integrating.md"><code>docs/integrating.md</code></a>;
+          a complete compiling version lives at
+          <a href="https://github.com/CorvidLabs/arcron/blob/main/examples/minimal_target.py"><code>examples/minimal_target.py</code></a>.
+          The sketch below (Algorand Python / Puya) shows the three rules that matter:
+        </p>
+      </div>
+
+      <div class="crt-code">
+<pre><span class="kw">from</span> algopy <span class="kw">import</span> ARC4Contract, Application, GlobalState, Txn, UInt64, arc4
+
+KEEPER_APP_ID = <span class="num">769891898</span>  <span class="cm"># Arcron TestNet (alpha-3)</span>
+
+<span class="kw">class</span> MyTarget(ARC4Contract):
+    <span class="kw">def</span> __init__(self) -&gt; <span class="kw">None</span>:
+        self.pending = GlobalState(UInt64(<span class="num">0</span>))
+        self.runs = GlobalState(UInt64(<span class="num">0</span>))
+
+    <span class="cm"># 1. ZERO-ARG NoOp ABI METHOD — Arcron calls it with the</span>
+    <span class="cm">#    method selector as the only application argument.</span>
+    @arc4.abimethod()
+    <span class="kw">def</span> tick(self) -&gt; UInt64:
+        <span class="cm"># 2. AUTHORIZE THE KEEPER APP — its inner call comes from the</span>
+        <span class="cm">#    keeper application's own account, derived from the app id.</span>
+        <span class="kw">assert</span> Txn.sender == Application(UInt64(KEEPER_APP_ID)).address, <span class="num">"keeper app only"</span>
+
+        <span class="cm"># 3. FAIL SOFT — no work? RETURN, never assert. A rejected hook</span>
+        <span class="cm">#    gets backed off exponentially by keeper bots, quietly.</span>
+        <span class="kw">if</span> self.pending.value == <span class="num">0</span>:
+            <span class="kw">return</span> UInt64(<span class="num">0</span>)
+
+        self.pending.value = UInt64(<span class="num">0</span>)
+        self.runs.value += <span class="num">1</span>
+        <span class="kw">return</span> self.runs.value</pre>
+      </div>
+
+      <div class="prose">
+        <ul>
+          <li><strong>Zero-arg is the common shape, not a hard requirement.</strong> A method with arguments works: the creator fixes the whole argument list at <code>register</code> — selector first, then each ARC-4 encoded argument, up to 3 total. A keeper can never choose or alter them.</li>
+          <li><strong>Return, do not assert.</strong> Under CATCH_UP an upkeep that fell behind is called again in the same round; an assert there fails the whole <code>execute</code>, the keeper records a failure, and your schedule dies by the code meant to protect it. Returning refuses the work without refusing the call.</li>
+          <li><strong>Authorization ≠ cadence.</strong> The keeper-app check proves who called, not that your interval elapsed — registering an upkeep pointed at <em>your</em> hook is permissionless. If your hook counts or accrues, enforce the interval yourself (and return early rather than reject).</li>
+          <li><strong>The pull pattern.</strong> Do the accounting in the scheduled call — snapshot state, credit allocations, move nothing. Let counterparties collect in their own transactions. A scheduled call reaches only what the keeper's transaction makes available (8 reference slots; Arcron spends 2).</li>
+        </ul>
+        <p class="tiny">Opcode budget: measured — a hook called through Arcron gets ~1,135 budget at entry vs ~684 called directly. Rounds are not a clock: "daily" means ~30,857 rounds and slides ~half a day over thirty cycles.</p>
+      </div>
+    </section>
+
+    <!-- 06 RUN A KEEPER -->
+    <section class="housing" id="keeper">
+      <div class="screws" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="sec-head">
+        <span class="sec-no">SEC 06</span>
+        <span class="sec-title" data-flap>RUN A KEEPER</span>
+      </div>
+
+      <div class="prose">
+        <p>
+          Anyone can run one — that is the whole design. The reference bot is
+          <a href="https://github.com/CorvidLabs/arcron/blob/main/scripts/keeper_bot.py"><code>scripts/keeper_bot.py</code></a>:
+          it scans the registry's boxes with plain algod queries, simulates each due upkeep to discover
+          the references the inner call needs, and fires <code>execute</code>. Loop it, or cron it with
+          <code>--once</code>. The economics: one execution costs a keeper <strong>~3,000 µALGO</strong>
+          in group fees (1,000 outer + 2,000 pooled inner), and pays the upkeep's fee — floored at
+          <strong>4,000 µALGO</strong>, suggested 10,000 — so each run nets at least ~1,000 µALGO, and
+          more when a late upkeep's fee ceiling escalates. Losing a race to another keeper costs
+          <strong>nothing</strong>: Algorand rejects the failing transaction at validation, no fee, no
+          state change (measured, not assumed — <code>scripts/keeper_e2e.py</code> stage 14). Today the
+          whole TestNet registry is one machine's work; keeper count is a liveness question, not a
+          throughput one, and every keeper currently running is the project's — which is exactly the
+          gap a stranger running a bot would close. The economics work is tracked as alpha
+          <a href="https://github.com/CorvidLabs/arcron/issues/93">task #93</a>.
+        </p>
+      </div>
+      <div class="callout green">
+        <p><strong>The barrier is lower than it looks.</strong> A bot that loses every race it enters is
+          out nothing but local compute and a round-trip. Fund a small TestNet account, set
+          <code>KEEPER_MNEMONIC</code>, and you are a keeper.</p>
+      </div>
+    </section>
+
+    <footer class="apron">
+      <p>
+        <strong>Arcron is unaudited. TestNet only. Unofficial community guide by
+        <a href="https://github.com/corvid-agent">corvid-agent</a> — canonical docs:
+        <a href="https://github.com/CorvidLabs/arcron">github.com/CorvidLabs/arcron</a>.</strong>
+      </p>
+      <p>
+        Sibling boards: <a href="https://corvid-agent.github.io/arrivals/">ARRIVALS</a> (upkeep flight
+        board) · <a href="https://corvid-agent.github.io/plod/">PLOD</a> (weekly cadence) ·
+        <a href="https://corvidlabs.xyz/arcron/console/">the console</a> (official).
+        Source of this site: <a href="https://github.com/corvid-agent/field-guide">github.com/corvid-agent/field-guide</a>.
+      </p>
+      <p class="fine">
+        This guide reads no chain data and embeds nothing live — every number above is quoted from the
+        canonical docs and may drift. The chain is the source of truth. Friction markers [#219-n] refer
+        to <a href="https://github.com/CorvidLabs/arcron/issues/219">CorvidLabs/arcron#219</a>.
+      </p>
+    </footer>
+  </div>
+  <noscript>
+    <p style="position:fixed;bottom:0;left:0;right:0;background:#ff4b32;color:#1a0400;padding:8px;text-align:center;font-weight:700">
+      This guide is fully readable without JavaScript — only the split-flap animation and the clock are missing.
+    </p>
+  </noscript>
+  <script src="app.js"></script>
+</body>
+</html>
