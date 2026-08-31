@@ -340,13 +340,15 @@
         <div class="step">
           <div class="step-no">7</div>
           <div class="step-body">
-            <h4>Wait for the first run — up to ~30 minutes</h4>
+            <h4>Wait for the first run — up to an hour, sometimes two</h4>
             <p>
               <span class="tiny">[#219-8]</span>
               Every keeper currently running is operated by the project: a GitHub-cron keeper on a
-              <strong>half-hourly</strong> schedule, plus a VPS container. So "first run within about ten
-              minutes" is optimistic — the honest expectation is <em>within about half an hour</em>, and
-              it depends on someone else's cron being alive. Fallbacks: check the
+              <strong>half-hourly</strong> schedule, plus a VPS container. But GitHub drops scheduled
+              runs when it is busy — the real interval between keeper passes has been observed at over
+              ninety minutes. So "first run within about ten minutes" is optimistic: the honest
+              expectation is <em>within the hour</em>, and <em>two hours is not alarming</em> — it all
+              depends on someone else's cron being alive. Fallbacks: check the
               <a href="https://corvid-agent.github.io/arrivals/">arrivals board</a> to see the network
               moving, or run a scan yourself with
               <code>poetry run python -m scripts.keeper_bot --once --network testnet</code>.
